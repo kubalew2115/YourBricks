@@ -1,17 +1,19 @@
 ﻿# YourBricks
 
-Statyczny katalog LEGO w języku polskim. Bez PHP, serwera bazy danych i kont użytkowników.
+Statyczny katalog LEGO w języku polskim. GitHub Pages obsługuje katalog, a Supabase obsługuje opcjonalne konta i listy.
 
 ## Lokalnie
 
 W katalogu repozytorium uruchom w Pythonie 3.10 lub nowszym
 
 ```
+npm ci
+npm run build
 python build.py
 python -m http.server 8000 --directory site --bind 127.0.0.1
 ```
 
-Otwórz http://127.0.0.1:8000/. Pierwsze polecenie odświeża katalog. Można je pominąć, gdy istnieje site/catalog.json.
+Otwórz http://127.0.0.1:8000/. Polecenie python build.py odświeża katalog. Można je pominąć, gdy istnieje site/catalog.json.
 
 ## GitHub Pages
 
@@ -21,4 +23,13 @@ W Settings → Pages wybierz GitHub Actions. W Actions → YourBricks można rę
 
 Katalog korzysta z [plików Rebrickable](https://rebrickable.com/downloads/). Gdy źródło podaje zero elementów, strona wyświetla „Brak danych”.
 
-Listy są lokalne dla przeglądarki i adresu witryny. Usunięcie danych witryny usuwa listy. Link udostępniania zawiera numery produktów widoczne dla odbiorcy i nie aktualizuje się po zmianie kolekcji. Długie linki mogą być obcinane przez komunikatory.
+Listy gościa są lokalne dla przeglądarki i adresu witryny. Usunięcie danych witryny usuwa listy gościa. Link udostępniania zawiera numery produktów widoczne dla odbiorcy i nie aktualizuje się po zmianie kolekcji. Długie linki mogą być obcinane przez komunikatory.
+
+## Konta
+
+1. W nowym projekcie Supabase wykonaj raz schema.sql w SQL Editor. Tabela yourbricks_items ma osobne wpisy dla każdej kombinacji użytkownika, listy i produktu.
+2. W Authentication włącz logowanie e-mailem i hasłem, ustaw minimum 8 znaków oraz potwierdzanie adresu. W URL Configuration ustaw Site URL i dozwolony adres powrotu na https://kubalew2115.github.io/YourBricks/. Do testów dodaj http://127.0.0.1:8000/. Skonfiguruj SMTP do wysyłki wiadomości użytkownikom.
+3. W config.js wpisz URL projektu i publiczny klucz sb_publishable_... z panelu Connect. Ten plik jest publiczny. Nie wpisuj tam klucza secret, service_role ani hasła do bazy. Przy pustej konfiguracji dostępny jest tylko tryb gościa.
+4. Uruchom npm ci i npm run build w Node.js 22. Przetestuj rejestrację, link z wiadomości, odzyskiwanie hasła, wylogowanie i listy dwóch użytkowników przed scaleniem do main.
+
+Listy konta są pobierane przy logowaniu i odświeżaniu strony. Zmiany zapisują się w bazie. Na stronie Moje konto można skopiować własne pozycje z trybu gościa. Kopia lokalna pozostaje na urządzeniu.

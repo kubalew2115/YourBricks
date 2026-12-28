@@ -1,4 +1,13 @@
-﻿const main = document.querySelector("main");
+import {
+  saved,
+  signedIn,
+  unavailable,
+  change,
+  start,
+  account,
+  status,
+} from "./accounts.js";
+const main = document.querySelector("main");
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -14,8 +23,6 @@ const titles = {
   zyczenia: "Lista życzeń",
   udostepnione: "Udostępniona kolekcja",
 };
-const saved = (type) =>
-  JSON.parse(localStorage.getItem("yourbricks." + type) || "[]");
 let db, items;
 const picture = (url, name) =>
   '<img loading="lazy" src="' +
@@ -148,24 +155,26 @@ function render() {
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + route));
   document.title =
     (titles[route] || items.get(id)?.[1] || "Katalog LEGO") + " | YourBricks";
+  if (account(main, route)) return;
+  if (unavailable() && ["produkt", "kolekcja", "zyczenia"].includes(route)) {
+    status(main);
+    return;
+  }
   if (route === "produkt") {
     main.innerHTML = detail(items.get(id));
     main.querySelectorAll("[data-type]").forEach(
       (b) =>
-        (b.onclick = function toggle() {
-          const type = b.dataset.type,
-            ids = saved(type);
+        (b.onclick = async function toggle() {
+          const type = b.dataset.type;
+          b.disabled = true;
           try {
-            localStorage.setItem(
-              "yourbricks." + type,
-              JSON.stringify(
-                ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
-              ),
-            );
+            await change(type, id);
           } catch {
-            alert("Nie udało się zapisać listy w przeglądarce.");
+            alert("Nie udało się zmienić listy. Spróbuj ponownie.");
+            b.disabled = false;
             return;
           }
+          if (!b.isConnected) return;
           const parent = b.parentElement;
           b.outerHTML = listButton(type, id);
           b = parent.querySelector('[data-type="' + type + '"]');
@@ -174,7 +183,7 @@ function render() {
     );
   } else if (route === "onas") {
     main.innerHTML =
-      "<h1>O nas</h1><h2>Od fanów dla fanów – Twój świat klocków LEGO®</h2><p>Jestem pasjonatem klocków LEGO®, który postanowił stworzyć platformę dla ludzi takich jak ja – wielbicieli kreatywności, budowania i kolekcjonowania.</p><p>W YourBricks możesz przeglądać zestawy i minifigurki, prowadzić kolekcję oraz planować kolejne zakupy. Listy są zapisane wyłącznie w tej przeglądarce. Wyczyszczenie danych witryny je usunie.</p>";
+      "<h1>O nas</h1><h2>Od fanów dla fanów – Twój świat klocków LEGO®</h2><p>Jestem pasjonatem klocków LEGO®, który postanowił stworzyć platformę dla ludzi takich jak ja – wielbicieli kreatywności, budowania i kolekcjonowania.</p><p>W YourBricks możesz przeglądać zestawy i minifigurki, prowadzić kolekcję oraz planować kolejne zakupy. W trybie gościa listy są zapisane tylko w tej przeglądarce.</p>";
   } else if (titles[route]) {
     const local = ["kolekcja", "zyczenia"].includes(route);
     let rows =
@@ -244,7 +253,14 @@ function render() {
       "<h1>" +
       (theme && db.themes[theme] ? themeName(theme) : titles[route]) +
       "</h1>";
-    if (local) html += "<p>Lista zapisana tylko w tej przeglądarce.</p>";
+    if (local)
+      html += signedIn()
+        ? "<p>Lista przypisana do Twojego konta.</p>"
+        : "<p>Lista gościa zapisana tylko w tej przeglądarce. " +
+          (document.querySelector("#account").hidden
+            ? ""
+            : '<a href="#konto">Zaloguj się →</a>') +
+          "</p>";
     if (route === "kolekcja" && saved(route).length)
       html += '<button id="share">Udostępnij kopię kolekcji</button>';
     html +=
@@ -359,7 +375,7 @@ fetch("catalog.json")
     document.querySelector("footer span").textContent =
       " · Aktualizacja " + db.date;
     window.addEventListener("hashchange", render);
-    render();
+    start(render);
   })
   .catch((e) => {
     console.error(e);

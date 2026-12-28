@@ -244,4 +244,67 @@ p {
     gap: 3px;
   }
 }
-form button { flex-shrink: 0; }
+form button {
+  flex-shrink: 0;
+}
+#account {
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #171923;
+  color: white;
+}
+.account {
+  display: grid;
+  gap: 15px;
+  margin: 3vh auto;
+  padding: clamp(20px, 5vw, 40px);
+  max-width: 470px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 12px 45px #1516250b;
+  overflow-wrap: anywhere;
+}
+.account h1,
+.account p {
+  margin: 0;
+}
+.account h1 {
+  font-size: 34px;
+}
+.account label {
+  font-weight: 600;
+}
+.account input {
+  border: 1px solid #c9cdd5;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.account a {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 5px;
+}
+.account button {
+  background: #ffd602;
+  color: #171923;
+}
+.account button:hover {
+  background: #ffca00;
+}
+.account [role="status"]:empty {
+  display: none;
+}
+.account [role="status"] {
+  background: #fff5c8;
+  padding: 12px;
+  border-radius: 8px;
+}
+#summary {
+  display: grid;
+  gap: 12px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

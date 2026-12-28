@@ -1,0 +1,21 @@
+{
+  "name": "yourbricks",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --outfile=site/app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kubalew2115/YourBricks.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/kubalew2115/YourBricks/issues"
+  },
+  "homepage": "https://github.com/kubalew2115/YourBricks#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "esbuild": "^0.28.2"
+  }
+}
