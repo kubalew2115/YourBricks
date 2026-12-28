@@ -65,6 +65,8 @@ document.addEventListener(
   },
   true,
 );
+const catalogNumber = (id, year) => esc(year ? id.replace(/-1$/, '') : id);
+
 function card([id, name, count, img, year], qty) {
   return (
     '<a class="card" href="#produkt?id=' +
@@ -74,7 +76,7 @@ function card([id, name, count, img, year], qty) {
     picture(img, name) +
     "<span>↗</span></div>" +
     "<small>" +
-    esc(id) +
+    catalogNumber(id, year) +
     (year ? " · " + year : "") +
     "</small><b>" +
     esc(name) +
@@ -115,7 +117,7 @@ function detail(row) {
     '</a><article><div class="model">' +
     picture(img, name) +
     '</div><div class="spec"><p>' +
-    esc(id) +
+    catalogNumber(id, year) +
     "</p><h1>" +
     esc(name) +
     "</h1><p>Liczba elementów: " +
