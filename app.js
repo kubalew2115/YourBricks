@@ -1,3 +1,11 @@
+﻿import {
+  hero,
+  ribbon,
+  carousel,
+  paint,
+  celebrate,
+  shareDialog,
+} from "./studio.js";
 import {
   saved,
   signedIn,
@@ -23,7 +31,23 @@ const titles = {
   zyczenia: "Lista życzeń",
   udostepnione: "Udostępniona kolekcja",
 };
-let db, items;
+let db, items, covers;
+function themeCover(id) {
+  if (!covers) {
+    covers = new Map();
+    for (const row of db.sets) {
+      if (!row[3]) continue;
+      let theme = row[5];
+      while (theme) {
+        if (!covers.has(theme) || row[2] > covers.get(theme)[2])
+          covers.set(theme, row);
+        theme = db.themes[theme]?.[1];
+      }
+    }
+  }
+  const cover = covers.get(id);
+  return cover ? picture(cover[3], "") : '<img src="img/head.png" alt="">';
+}
 const picture = (url, name) =>
   '<img loading="lazy" src="' +
   esc(url || "img/error.png") +
@@ -46,7 +70,9 @@ function card([id, name, count, img, year], qty) {
     '<a class="card" href="#produkt?id=' +
     encode(id) +
     '">' +
+    '<div class="visual">' +
     picture(img, name) +
+    "<span>↗</span></div>" +
     "<small>" +
     esc(id) +
     (year ? " · " + year : "") +
@@ -82,9 +108,13 @@ function detail(row) {
   if (!row) return "<h1>Nie znaleziono produktu</h1>";
   const [id, name, count, img, year, theme] = row;
   let html =
-    "<article>" +
+    '<a class="back" href="' +
+    (year ? "#zestawy" : "#figurki") +
+    '">← ' +
+    (year ? "Zestawy" : "Minifigurki") +
+    '</a><article><div class="model">' +
     picture(img, name) +
-    "<div><p>" +
+    '</div><div class="spec"><p>' +
     esc(id) +
     "</p><h1>" +
     esc(name) +
@@ -139,6 +169,11 @@ function listButton(type, id) {
   );
 }
 function render() {
+  const route = location.hash.slice(1).split("?")[0];
+  draw();
+  paint(route);
+}
+function draw() {
   const [route, query] = location.hash.slice(1).split("?");
   const params = new URLSearchParams(query),
     id = params.get("id"),
@@ -155,7 +190,13 @@ function render() {
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + route));
   document.title =
     (titles[route] || items.get(id)?.[1] || "Katalog LEGO") + " | YourBricks";
-  if (account(main, route)) return;
+  if (account(main, route)) {
+    main.insertAdjacentHTML(
+      "beforeend",
+      '<aside class="accountPhoto" aria-hidden="true"><img src="img/tree.jpg" alt=""></aside>',
+    );
+    return;
+  }
   if (unavailable() && ["produkt", "kolekcja", "zyczenia"].includes(route)) {
     status(main);
     return;
@@ -179,11 +220,14 @@ function render() {
           b.outerHTML = listButton(type, id);
           b = parent.querySelector('[data-type="' + type + '"]');
           b.onclick = toggle;
+          celebrate(b);
+          b.focus({ preventScroll: true });
         }),
     );
   } else if (route === "onas") {
     main.innerHTML =
-      "<h1>O nas</h1><h2>Od fanów dla fanów – Twój świat klocków LEGO®</h2><p>Jestem pasjonatem klocków LEGO®, który postanowił stworzyć platformę dla ludzi takich jak ja – wielbicieli kreatywności, budowania i kolekcjonowania.</p><p>W YourBricks możesz przeglądać zestawy i minifigurki, prowadzić kolekcję oraz planować kolejne zakupy. W trybie gościa listy są zapisane tylko w tej przeglądarce.</p>";
+      "<section class=about><div><h1>Od fanów<br><span>dla fanów.</span></h1><p>Jestem pasjonatem klocków LEGO®, który postanowił stworzyć platformę dla ludzi takich jak ja – wielbicieli kreatywności, budowania i kolekcjonowania.</p><p>W YourBricks możesz przeglądać zestawy i minifigurki, prowadzić kolekcję oraz planować kolejne zakupy. W trybie gościa listy są zapisane tylko w tej przeglądarce.</p></div><div class=aboutPhoto><img src=img/main.png alt=Minifigurki></div></section>" +
+      ribbon("YourBricks");
   } else if (titles[route]) {
     const local = ["kolekcja", "zyczenia"].includes(route);
     let rows =
@@ -289,13 +333,14 @@ function render() {
     html += !rows.length
       ? '<p>Brak wyników. <a href="#zestawy">Przeglądaj zestawy →</a></p>'
       : route === "serie"
-        ? '<div class="grid">' +
+        ? '<div class="grid themes">' +
           batch
             .map(
               ([i, name]) =>
                 '<a class="theme" href="#zestawy?theme=' +
                 i +
                 '">' +
+                themeCover(i) +
                 name +
                 "</a>",
             )
@@ -316,8 +361,7 @@ function render() {
     const share = main.querySelector("#share");
     if (share)
       share.onclick = () =>
-        prompt(
-          "Skopiuj link do obecnej kolekcji",
+        shareDialog(
           location.href.split("#")[0] +
             "#udostepnione?ids=" +
             encode(saved("kolekcja").join(",")),
@@ -345,9 +389,8 @@ function render() {
       .map((n) => items.get(n + "-1"))
       .filter(Boolean);
     main.innerHTML =
-      '<section class="hero"><h1>Witaj w świecie YourBricks!</h1>' +
-      search() +
-      '<img src="img/main.png" alt=""></section><div class="bar"><h2>Polecane zestawy</h2><a href="#zestawy">Wszystkie zestawy →</a></div>' +
+      hero(items) +
+      '<div class="heading"><h2>Polecane <span>zestawy</span></h2><a href="#zestawy">Wszystkie zestawy ↗</a></div>' +
       grid(
         Array.from(
           { length: 4 },
@@ -355,6 +398,11 @@ function render() {
             featured.splice(Math.floor(Math.random() * featured.length), 1)[0],
         ),
       );
+    main.insertAdjacentHTML(
+      "beforeend",
+      '<section class="feature"><a class="cutout" href="#produkt?id=10281-1"><img src="img/tree.jpg" loading="lazy" alt="Bonsai Tree"></a><div><h2>Znajdź swoją <span>ulubioną serię.</span></h2><a class="pill" href="#serie">Przeglądaj kategorie ↗</a></div></section><section class="statement"><div class="stack" aria-hidden="true"><i></i><i></i><i></i></div><h2>Masz już pierwszy zestaw? <span>Dodaj go do swojej kolekcji.</span></h2><a class="pill" href="#kolekcja">Twoja kolekcja →</a></section>',
+    );
+    carousel();
   }
   const form = main.querySelector("form");
   if (form)

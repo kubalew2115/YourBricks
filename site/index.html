@@ -1,32 +1,120 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pl">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>YourBricks</title>
     <link rel="icon" href="img/icon.ico" />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="preload"
+      as="font"
+      href="manrope-latin-wght-normal.woff2"
+      crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=3" />
-    <script defer src="app.js?v=3"></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script defer src="app.js?v=4"></script>
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <clipPath id="skyMask" clipPathUnits="objectBoundingBox">
+          <rect width=".416" height="1" rx=".055" ry=".15" />
+          <rect x=".415" width=".17" height="1" rx=".085" ry=".235" />
+          <rect x=".584" width=".416" height="1" rx=".055" ry=".15" />
+        </clipPath>
+        <clipPath id="flowerMask" clipPathUnits="objectBoundingBox">
+          <rect width=".56" height=".54" rx=".09" />
+          <rect x=".52" width=".4" height=".58" rx=".19" />
+          <rect x=".1" y=".47" width=".51" height=".53" rx=".19" />
+          <rect x=".54" y=".48" width=".46" height=".52" rx=".09" />
+        </clipPath>
+      </defs>
+    </svg>
+    <a class="skip" href="#content">Przejdź do treści</a>
     <header>
       <nav>
-        <a href="#start"><img src="img/Logo.png" alt="YourBricks" /></a>
-        <a href="#zestawy">Zestawy</a><a href="#figurki">Minifigurki</a
-        ><a href="#serie">Kategorie</a> <a href="#kolekcja">Twoja kolekcja</a
-        ><a href="#zyczenia">Lista życzeń</a><a href="#onas">O nas</a>
-        <a id="account" hidden href="#konto">Zaloguj się</a>
+        <a class="logo" href="#start"
+          ><img src="img/Logo.png" alt="YourBricks"
+        /></a>
+        <div id="links">
+          <a href="#zestawy">Zestawy</a><a href="#figurki">Minifigurki</a
+          ><a href="#serie">Kategorie</a><a href="#onas">O nas</a>
+        </div>
+        <div class="tools">
+          <button
+            id="find"
+            aria-label="Wyszukaj zestaw"
+            title="Szukaj"
+            data-icon="search"
+          ></button>
+          <a
+            href="#kolekcja"
+            aria-label="Twoja kolekcja"
+            title="Twoja kolekcja"
+            data-icon="brick"
+            ><span>Twoja kolekcja</span></a
+          >
+          <a
+            href="#zyczenia"
+            aria-label="Lista życzeń"
+            title="Lista życzeń"
+            data-icon="heart"
+          ></a>
+          <a id="account" hidden href="#konto">Zaloguj się</a>
+          <button
+            id="menu"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="links"
+            data-icon="menu"
+          ></button>
+        </div>
       </nav>
     </header>
-    <main>Wczytywanie katalogu…</main>
+    <main id="content" tabindex="-1">
+      <div class="loader" role="status">
+        <i></i><i></i><i></i>Wczytywanie katalogu…
+      </div>
+    </main>
     <footer>
-      Dane i zdjęcia z <a href="https://rebrickable.com/">Rebrickable</a>
-      <span></span> · YourBricks to niezależny projekt fanowski, niezwiązany z
-      Grupą LEGO.
+      <button id="pause" aria-pressed="false">Wstrzymaj animacje</button>
+      <div>
+        <a class="logo" href="#start"
+          ><img src="img/Logo.png" alt="YourBricks" /></a
+        ><a href="#zestawy">Zestawy</a><a href="#figurki">Minifigurki</a
+        ><a href="#serie">Kategorie</a><a href="#kolekcja">Twoja kolekcja</a
+        ><a href="#zyczenia">Lista życzeń</a><a href="#onas">O nas</a>
+      </div>
+      <p>
+        Dane i zdjęcia z <a href="https://rebrickable.com/">Rebrickable</a
+        ><span></span> · Zdjęcia produktowe © LEGO Group. YourBricks to
+        niezależny projekt fanowski.
+      </p>
     </footer>
+    <dialog id="finder">
+      <button class="close" aria-label="Zamknij" data-icon="close"></button>
+      <h2>Znajdź zestaw</h2>
+      <form>
+        <input
+          type="search"
+          aria-label="Nazwa lub numer zestawu"
+          placeholder="Nazwa lub numer zestawu"
+          autofocus
+        /><button>Szukaj</button>
+      </form>
+    </dialog>
+    <dialog id="sharing">
+      <button class="close" aria-label="Zamknij" data-icon="close"></button>
+      <h2>Udostępnij kolekcję</h2>
+      <p>
+        Link zawiera kopię obecnej kolekcji. Późniejsze zmiany pozostaną
+        prywatne.
+      </p>
+      <input readonly aria-label="Link do kopii kolekcji" /><button
+        class="copy"
+      >
+        Kopiuj link
+      </button>
+    </dialog>
   </body>
 </html>

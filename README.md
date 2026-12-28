@@ -33,3 +33,14 @@ Listy gościa są lokalne dla przeglądarki i adresu witryny. Usunięcie danych 
 4. Uruchom npm ci i npm run build w Node.js 22. Przetestuj rejestrację, link z wiadomości, odzyskiwanie hasła, wylogowanie i listy dwóch użytkowników przed scaleniem do main.
 
 Listy konta są pobierane przy logowaniu i odświeżaniu strony. Zmiany zapisują się w bazie. Na stronie Moje konto można skopiować własne pozycje z trybu gościa. Kopia lokalna pozostaje na urządzeniu.
+## Warstwa wizualna
+
+Układ i kadrowanie inspirowane [Lego Website Redesign Dinary Gizzatulliny](https://dribbble.com/shots/27218567-Lego-Website-Redesign). Autorskie animacje w studio.js oraz site/style.css używają CSS i Web Animations API. Opcja zatrzymania ruchu znajduje się w stopce. Font Manrope udostępniono na licencji SIL OFL dołączonej w site/manrope-license.txt.
+
+Zdjęcia zestawów LEGO w karuzeli
+
+- [10328 Bouquet of Roses](https://a.allegroimg.com/original/115883/e9af4fc14c0d825ac7666acb8a64/LEGO-ROZE-Bukiet-kwiatow-roze-gipsowka-IDEALNY-PREZENT-LEGO-ICONS-Marka-LEGO)
+- [42172 McLaren P1](https://images.babycity.lt/images/media/cache/product_details_hd_size/catalog/d/c/b/5/dcb5d2e3958dce6dfafd8441d7597af74258ba69_42172_SECONDARY_IMAGE_6.jpg)
+- [10281 Bonsai Tree](https://www.lego.com/cdn/cs/set/assets/blt0fcbab42ab76d7d4/bonsai_tree.jpg?dpr=2&format=jpg&quality=80&width=700)
+
+Prawa do fotografii i znaków towarowych przysługują ich właścicielom.
