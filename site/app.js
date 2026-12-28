@@ -16,9 +16,7 @@ const titles = {
 };
 const saved = (type) =>
   JSON.parse(localStorage.getItem("yourbricks." + type) || "[]");
-let db,
-  items,
-  apiKey = "";
+let db, items;
 const picture = (url, name) =>
   '<img loading="lazy" src="' +
   esc(url || "img/error.png") +
@@ -48,8 +46,7 @@ function card([id, name, count, img, year], qty) {
     "</small><b>" +
     esc(name) +
     "</b><small>" +
-    count +
-    " el." +
+    (count ? count + " el." : "Brak danych") +
     (qty ? " · " + qty + " szt." : "") +
     "</small></a>"
   );
@@ -85,7 +82,7 @@ function detail(row) {
     "</p><h1>" +
     esc(name) +
     "</h1><p>Liczba elementów: " +
-    count +
+    (count || "Brak danych") +
     "</p>";
   if (year)
     html +=
@@ -112,8 +109,6 @@ function detail(row) {
           .map(([key, n]) => card(items.get(key), n))
           .join("") +
         "</div>";
-    html +=
-      '<h2>Części zestawu</h2><p>Podgląd przez API wymaga własnego klucza z <a href="https://rebrickable.com/users/" target="_blank" rel="noopener">Rebrickable ↗</a>. Klucz pozostaje w pamięci karty do odświeżenia strony i trafia tylko do Rebrickable.</p><button id="parts">Pobierz części</button><div class="parts" aria-live="polite"></div>';
   } else {
     const sets = Object.entries(db.contents)
       .filter(([, figs]) => figs.some(([key]) => id === key))
@@ -135,72 +130,6 @@ function listButton(type, id) {
     (type === "kolekcja" ? "kolekcji" : "listy życzeń") +
     "</button>"
   );
-}
-async function parts(id, page = 1) {
-  const button = document.querySelector("#parts"),
-    box = document.querySelector(".parts");
-  if (!apiKey)
-    apiKey = prompt("Wpisz swój klucz API Rebrickable")?.trim() || "";
-  if (!apiKey) return;
-  button.disabled = true;
-  box.textContent = "Pobieranie…";
-  try {
-    const res = await fetch(
-      "https://rebrickable.com/api/v3/lego/sets/" +
-        encode(id) +
-        "/parts/?page_size=100&page=" +
-        page,
-      { headers: { Authorization: "key " + apiKey }, redirect: "error" },
-    );
-    if (!res.ok) {
-      if ([401, 403].includes(res.status)) apiKey = "";
-      throw Error(
-        res.status === 429
-          ? "Limit zapytań. Spróbuj za chwilę."
-          : "Błąd API " + res.status + ". Sprawdź klucz i spróbuj ponownie.",
-      );
-    }
-    const data = await res.json();
-    box.innerHTML =
-      '<div class="grid">' +
-      data.results
-        .map(
-          (r) =>
-            '<div class="card">' +
-            picture(r.part.part_img_url, r.part.name) +
-            "<b>" +
-            esc(r.part.name) +
-            "</b>" +
-            esc(r.color.name) +
-            " · " +
-            Number(r.quantity) +
-            " szt." +
-            (r.is_spare ? " (zapas)" : "") +
-            "</div>",
-        )
-        .join("") +
-      '</div><div class="pages">' +
-      (page > 1
-        ? '<button data-page="' + (page - 1) + '">Poprzednia</button>'
-        : "") +
-      "Strona " +
-      page +
-      (data.next
-        ? '<button data-page="' + (page + 1) + '">Następna</button>'
-        : "") +
-      "</div>";
-    box.querySelectorAll("button").forEach(
-      (b) =>
-        (b.onclick = () => {
-          box.scrollIntoView();
-          parts(id, +b.dataset.page);
-        }),
-    );
-  } catch (e) {
-    box.textContent = "Nie udało się pobrać części. " + e.message;
-  } finally {
-    button.disabled = false;
-  }
 }
 function render() {
   const [route, query] = location.hash.slice(1).split("?");
@@ -243,8 +172,6 @@ function render() {
           b.onclick = toggle;
         }),
     );
-    const button = main.querySelector("#parts");
-    if (button) button.onclick = () => parts(id);
   } else if (route === "onas") {
     main.innerHTML =
       "<h1>O nas</h1><h2>Od fanów dla fanów – Twój świat klocków LEGO®</h2><p>Jestem pasjonatem klocków LEGO®, który postanowił stworzyć platformę dla ludzi takich jak ja – wielbicieli kreatywności, budowania i kolekcjonowania.</p><p>W YourBricks możesz przeglądać zestawy i minifigurki, prowadzić kolekcję oraz planować kolejne zakupy. Listy są zapisane wyłącznie w tej przeglądarce. Wyczyszczenie danych witryny je usunie.</p>";

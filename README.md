@@ -19,6 +19,6 @@ W Settings → Pages wybierz GitHub Actions. W Actions → YourBricks można rę
 
 ## Dane
 
-Katalog korzysta z [plików Rebrickable](https://rebrickable.com/downloads/), a lista części z [API v3](https://rebrickable.com/api/v3/docs/). Na stronie zestawu wybierz Pobierz części i podaj własny klucz z ustawień konta Rebrickable. Klucz jest przechowywany tylko w pamięci otwartej strony. Nie umieszczaj kluczy w repozytorium.
+Katalog korzysta z [plik?w Rebrickable](https://rebrickable.com/downloads/). Gdy ?r?d?o podaje zero element?w, strona wy?wietla ?Brak danych?.
 
 Listy są lokalne dla przeglądarki i adresu witryny. Usunięcie danych witryny usuwa listy. Link udostępniania zawiera numery produktów widoczne dla odbiorcy i nie aktualizuje się po zmianie kolekcji. Długie linki mogą być obcinane przez komunikatory.
