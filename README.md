@@ -50,6 +50,6 @@ Prawa do fotografii i znaków towarowych przysługują ich właścicielom.
 
 - Dla numerów od 4 do 5 cyfr przypisujemy ofertę do wariantu -1. Inne warianty i minifigurki pozostają bez wyceny.
 - Ceny są zapisane w groszach. Dla salonów ze stanem co najmniej 1 bierzemy minimum zwykłej ceny Empiku oraz osobno minimum znanej ceny online. Nie uwzględniamy dostawy i cen Premium.
-- Suma w profilu obejmuje niższą z tych dwóch kwot dla każdego dostępnego zestawu. Jest to orientacyjny koszt zakupu w wielu miejscach. Nie jest to cena sprzedaży kolekcji na rynku wtórnym.
+- Główne sumy w profilu obejmują tylko ceny katalogowe zestawów. Osobno pokazujemy sumę najniższych znanych cen sklepowych i liczbę zestawów uwzględnionych w każdej sumie.
 - retail.json zawiera osobny, ręcznie zebrany wykaz polskich cen katalogowych z 28.12.2026 wraz ze źródłami na zklockow.pl. Nie odświeża się automatycznie. Różnice względem cen katalogowych dotyczą wyłącznie zestawów, które mają obie ceny.
 - Po niepełnym pobraniu ofert skrypt zachowuje poprzedni odczyt. Po 36 godzinach interfejs oznacza go jako archiwalny i usuwa kwoty z kart katalogu.

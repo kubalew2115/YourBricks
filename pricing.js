@@ -149,11 +149,13 @@ function listDetails(sets, items, data) {
       drop,
       html: line(
         `<a href="#produkt?id=${encodeURIComponent(id)}">${label}</a>`,
-        money(current) + (drop > 0 ? `<small>↓ ${money(drop)}</small>` : ""),
+        money(catalogue[id]?.[0]) +
+          (current ? `<small>W sklepie: ${money(current)}</small>` : "") +
+          (drop > 0 ? `<small>↓ ${money(drop)}</small>` : ""),
       ),
     };
   });
-  return `<details><summary>Sprawdź ceny zestawów${drops ? " · spadki: " + drops : ""}</summary>
+  return `<details><summary>Ceny katalogowe zestawów${drops ? " · spadki w sklepach: " + drops : ""}</summary>
  ${drops ? `<small>Obniżki względem ${dayLabel(dates.at(-2))}</small>` : ""}
  <div class="readings">${rows
    .sort((a, b) => b.drop - a.drop)
@@ -166,9 +168,9 @@ function summary(ids, items, data, title) {
   );
   const t = totals(sets, data?.prices);
   return `<section class="estimate"><h3>${title}</h3>
- <strong>${sets.length ? money(t.shop) : pln.format(0)}</strong>
- <small>Zestawy z ceną sklepową · ${t.priced} z ${sets.length}</small>
- ${sets.length ? line(`Katalogowo · ${t.listed} z ${sets.length}`, money(t.retail)) : ""}
+ <strong>${sets.length ? money(t.retail) : pln.format(0)}</strong>
+ <small>Zestawy z ceną katalogową · ${t.listed} z ${sets.length}</small>
+ ${sets.length ? line(`Ceny sklepowe · ${t.priced} z ${sets.length}`, money(t.shop)) : ""}
  ${t.both ? `<small>${difference(t.matchedShop, t.matchedRetail)}. Porównano zestawy z obiema cenami (${t.both}).</small>` : ""}
  ${listDetails(sets, items, data)}
  </section>`;
@@ -183,9 +185,9 @@ export async function showPrices(main, items, saved) {
     panel.innerHTML = detailPrices(panel.dataset.set, data);
   if (account?.isConnected) {
     account.innerHTML =
-      summary(saved("kolekcja"), items, data, "Wartość kolekcji") +
-      summary(saved("zyczenia"), items, data, "Koszt listy życzeń") +
-      `<small>Sumujemy tylko zestawy ze znaną ceną. Dla każdego wybieramy tańszą ofertę online lub w salonie Empiku, bez dostawy i rabatów Premium. To koszt zakupu nowych zestawów. Osobne minifigurki pomijamy.</small>
+      summary(saved("kolekcja"), items, data, "Wartość katalogowa kolekcji") +
+      summary(saved("zyczenia"), items, data, "Wartość katalogowa listy życzeń") +
+      `<small>Do wartości katalogowej wliczamy tylko zestawy ze znaną ceną katalogową. Pomijamy osobne minifigurki. Ceny sklepowe służą do porównania.</small>
  ${note(data)}<small>Ceny katalogowe · <a href="https://zklockow.pl/lego" target="_blank" rel="noopener">zklocków.pl ↗</a></small>`;
   }
   for (const card of cards) {
