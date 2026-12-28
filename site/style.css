@@ -927,7 +927,7 @@ dialog input:focus {
 .piece-total strong {
   display: block;
   font-size: clamp(26px, 3.2vw, 44px);
-  letter-spacing: -.05em;
+  letter-spacing: -0.05em;
   line-height: 1.15;
   margin-top: 5px;
 }
@@ -1645,4 +1645,123 @@ em a:nth-child(3) img {
       transform: translateY(-3px) rotate(-12deg);
     }
   }
+}
+/* Price summaries and the daily shop price history */
+.pricing,
+#account-prices,
+.estimate {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.pricing,
+.estimate {
+  background: var(--mist);
+  padding: clamp(16px, 2cqw, 28px);
+  border-radius: 22px;
+}
+.pricing {
+  margin: 22px 0 0;
+}
+.pricing strong,
+.estimate strong {
+  display: block;
+  font-size: clamp(26px, 3.2cqw, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.pricing small,
+#account-prices small {
+  font-size: 14px;
+  color: #575753;
+  line-height: 1.45;
+}
+.pricing summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.price-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: 1px solid #0002;
+  padding-top: 10px;
+  font-size: 15px;
+}
+.price-line b {
+  font-variant-numeric: tabular-nums;
+}
+.estimate h3 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.estimate:first-child {
+  background: var(--ink);
+  color: white;
+}
+#account-prices .estimate:first-child small {
+  color: #ddd;
+}
+.estimate:first-child strong {
+  color: var(--gold);
+}
+.estimate:first-child .price-line {
+  border-color: #fff4;
+}
+#account-prices a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+main:has(#account-prices) {
+  align-items: start;
+}
+main:has(#account-prices) .account {
+  margin-block: 0;
+}
+.trend {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+.readings {
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  overflow: auto;
+}
+.card-price {
+  font-weight: 750;
+  color: #161616;
+}
+@media (max-width: 720px) {
+  .pricing small,
+  #account-prices small,
+  .price-line {
+    font-size: 13px;
+  }
+}
+.estimate summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.estimate .readings {
+  margin-top: 12px;
+  max-height: 250px;
+  overflow-wrap: anywhere;
+}
+.estimate .readings span {
+  flex: 1;
+  min-width: 100px;
+}
+.estimate .readings b small {
+  display: block;
+  text-align: right;
+}
+.estimate .readings a {
+  display: inline;
 }

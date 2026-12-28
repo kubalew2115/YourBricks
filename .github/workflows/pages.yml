@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: python3 build.py
+      - run: python3 prices.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

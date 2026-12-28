@@ -15,6 +15,7 @@ import {
   account,
   status,
 } from "./accounts.js";
+import { showPrices } from "./pricing.js";
 const main = document.querySelector("main");
 const esc = (s) =>
   String(s)
@@ -65,11 +66,13 @@ document.addEventListener(
   },
   true,
 );
-const catalogNumber = (id, year) => esc(year ? id.replace(/-1$/, '') : id);
+const catalogNumber = (id, year) => esc(year ? id.replace(/-1$/, "") : id);
 
 function card([id, name, count, img, year], qty) {
   return (
-    '<a class="card" href="#produkt?id=' +
+    '<a class="card" ' +
+    (year ? 'data-set="' + esc(id) + '" ' : "") +
+    'href="#produkt?id=' +
     encode(id) +
     '">' +
     '<div class="visual">' +
@@ -133,7 +136,10 @@ function detail(row) {
       year +
       '</p><a href="https://www.lego.com/pl-pl/service/buildinginstructions/' +
       encode(id.split("-")[0]) +
-      '">Instrukcja montażu ↗</a>';
+      '">Instrukcja montażu ↗</a>' +
+      '<div id="product-price" data-set="' +
+      esc(id) +
+      '"></div>';
   html +=
     '<div class="bar">' +
     ["kolekcja", "zyczenia"].map((type) => listButton(type, id)).join("") +
@@ -174,6 +180,7 @@ function render() {
   const route = location.hash.slice(1).split("?")[0];
   draw();
   paint(route);
+  showPrices(main, items, saved);
 }
 function draw() {
   const [route, query] = location.hash.slice(1).split("?");
@@ -193,6 +200,14 @@ function draw() {
   document.title =
     (titles[route] || items.get(id)?.[1] || "Katalog LEGO") + " | YourBricks";
   if (account(main, route, items)) {
+    if (main.querySelector("#summary")) {
+      if (!unavailable())
+        main.insertAdjacentHTML(
+          "beforeend",
+          '<aside id="account-prices" aria-label="Ceny zestawów">Wczytywanie cen…</aside>',
+        );
+      return;
+    }
     main.insertAdjacentHTML(
       "beforeend",
       '<aside class="accountPhoto" aria-hidden="true"><img src="img/tree.jpg" alt=""></aside>',

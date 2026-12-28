@@ -44,3 +44,12 @@ Zdjęcia zestawów LEGO w karuzeli
 - [10281 Bonsai Tree](https://www.lego.com/cdn/cs/set/assets/blt0fcbab42ab76d7d4/bonsai_tree.jpg?dpr=2&format=jpg&quality=80&width=700)
 
 Prawa do fotografii i znaków towarowych przysługują ich właścicielom.
+## Monitorowanie cen
+
+`python prices.py` pobiera jeden dzienny odczyt z [publicznego API Niutics](https://niutics.pl/okazje/salony/api/). GitHub Actions uruchamia skrypt przed publikacją. Tego samego dnia przy kolejnym wdrożeniu korzysta z istniejącego pliku. Historia z ostatnich 30 dni jest przenoszona z poprzednio opublikowanego site/prices.json. Nie ma połączenia z kontami użytkowników ani zapisu prywatnych danych w repozytorium.
+
+- Dla numerów od 4 do 5 cyfr przypisujemy ofertę do wariantu -1. Inne warianty i minifigurki pozostają bez wyceny.
+- Ceny są zapisane w groszach. Dla salonów ze stanem co najmniej 1 bierzemy minimum zwykłej ceny Empiku oraz osobno minimum znanej ceny online. Nie uwzględniamy dostawy i cen Premium.
+- Suma w profilu obejmuje niższą z tych dwóch kwot dla każdego dostępnego zestawu. Jest to orientacyjny koszt zakupu w wielu miejscach. Nie jest to cena sprzedaży kolekcji na rynku wtórnym.
+- retail.json zawiera osobny, ręcznie zebrany wykaz polskich cen katalogowych z 28.12.2026 wraz ze źródłami na zklockow.pl. Nie odświeża się automatycznie. Różnice względem cen katalogowych dotyczą wyłącznie zestawów, które mają obie ceny.
+- Po niepełnym pobraniu ofert skrypt zachowuje poprzedni odczyt. Po 36 godzinach interfejs oznacza go jako archiwalny i usuwa kwoty z kart katalogu.
