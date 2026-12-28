@@ -105,7 +105,21 @@ export function status(main) {
       loadLists();
     };
 }
-export function account(main, route) {
+function collectionTotal(ids, items) {
+  let total = 0, missing = 0;
+  for (const id of ids) {
+    const count = items.get(id)?.[2];
+    if (count > 0) total += count;
+    else missing++;
+  }
+  const value = total.toLocaleString("pl-PL", { useGrouping: "always" });
+  const label = missing && !total ? "Brak danych" : (missing ? "Co najmniej " : "") + value;
+  return `<div class="piece-total">Klocki w kolekcji<strong>${label}</strong>
+    ${missing ? `<small>Pozycje bez podanej liczby elementów: ${missing}</small>` : ""}
+  </div>`;
+}
+
+export function account(main, route, items) {
   if (!client) return false;
   if (!recovery && !["konto", "rejestracja", "odzyskaj"].includes(route))
     return false;
@@ -123,7 +137,7 @@ export function account(main, route) {
         lists.kolekcja.length +
         ' →</a><a href="#zyczenia">Lista życzeń · ' +
         lists.zyczenia.length +
-        " →</a>";
+        " →</a>" + collectionTotal(lists.kolekcja, items);
       const local = ["kolekcja", "zyczenia"].flatMap((type) =>
         guest(type)
           .filter((id) => !lists[type].includes(id))

@@ -192,7 +192,7 @@ function draw() {
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + route));
   document.title =
     (titles[route] || items.get(id)?.[1] || "Katalog LEGO") + " | YourBricks";
-  if (account(main, route)) {
+  if (account(main, route, items)) {
     main.insertAdjacentHTML(
       "beforeend",
       '<aside class="accountPhoto" aria-hidden="true"><img src="img/tree.jpg" alt=""></aside>',

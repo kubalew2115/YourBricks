@@ -918,6 +918,19 @@ dialog input:focus {
 #summary a:hover {
   background: var(--gold);
 }
+.piece-total {
+  order: -1;
+  background: var(--gold);
+  padding: 18px;
+  border-radius: 16px;
+}
+.piece-total strong {
+  display: block;
+  font-size: clamp(26px, 3.2vw, 44px);
+  letter-spacing: -.05em;
+  line-height: 1.15;
+  margin-top: 5px;
+}
 .accountPhoto {
   height: clamp(500px, 48cqw, 780px);
 }
