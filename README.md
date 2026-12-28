@@ -19,6 +19,6 @@ W Settings → Pages wybierz GitHub Actions. W Actions → YourBricks można rę
 
 ## Dane
 
-Katalog korzysta z [plik?w Rebrickable](https://rebrickable.com/downloads/). Gdy ?r?d?o podaje zero element?w, strona wy?wietla ?Brak danych?.
+Katalog korzysta z [plików Rebrickable](https://rebrickable.com/downloads/). Gdy źródło podaje zero elementów, strona wyświetla „Brak danych”.
 
 Listy są lokalne dla przeglądarki i adresu witryny. Usunięcie danych witryny usuwa listy. Link udostępniania zawiera numery produktów widoczne dla odbiorcy i nie aktualizuje się po zmianie kolekcji. Długie linki mogą być obcinane przez komunikatory.
