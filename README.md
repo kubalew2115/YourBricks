@@ -1,4 +1,4 @@
-# YourBricks 🧱
+# YourBricks 
 
 **Ile klocków stoi u Ciebie na półce?**
 
