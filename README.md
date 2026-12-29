@@ -72,13 +72,13 @@ Listy konta są pobierane przy logowaniu i odświeżaniu strony. Zmiany zapisuj�
 
 ### Monitorowanie cen
 
-`python prices.py` pobiera jeden dzienny odczyt z [publicznego API Niutics](https://niutics.pl/okazje/salony/api/). GitHub Actions uruchamia skrypt przed publikacją. Tego samego dnia przy kolejnym wdrożeniu korzysta z istniejącego pliku. Historia z ostatnich 30 dni jest przenoszona z poprzednio opublikowanego site/prices.json. Nie ma połączenia z kontami użytkowników ani zapisu prywatnych danych w repozytorium.
+GitHub Actions uruchamia `python prices.py` po odświeżeniu katalogu. Wymagane są Python 3 i curl. Odczyt raz dziennie korzysta z [listy zklocków.pl](https://zklockow.pl/lego), [API Niutics](https://niutics.pl/okazje/salony/api/) i [tabeli A NBP](https://api.nbp.pl/api/exchangerates/tables/a/). Dane kont nie trafiają do źródeł cen.
 
-- Dla numerów od 4 do 5 cyfr przypisujemy ofertę do wariantu -1. Inne warianty i minifigurki pozostają bez wyceny.
-- Ceny są zapisane w groszach. Dla salonów ze stanem co najmniej 1 bierzemy minimum zwykłej ceny Empiku oraz osobno minimum znanej ceny online. Nie uwzględniamy dostawy i cen Premium.
-- Główne sumy w profilu obejmują tylko ceny katalogowe zestawów. Osobno pokazujemy sumę najniższych znanych cen sklepowych i liczbę zestawów uwzględnionych w każdej sumie.
-- retail.json zawiera osobny, ręcznie zebrany wykaz polskich cen katalogowych z 28.12.2026 wraz ze źródłami na zklockow.pl. Nie odświeża się automatycznie. Różnice względem cen katalogowych dotyczą wyłącznie zestawów, które mają obie ceny.
-- Po niepełnym pobraniu ofert skrypt zachowuje poprzedni odczyt. Po 36 godzinach interfejs oznacza go jako archiwalny i usuwa kwoty z kart katalogu.
+- Historia w `site/prices.json` obejmuje do 30 dni minimów ofert w groszach bez kosztów dostawy. Po 36 godzinach bez odświeżenia oferty stają się archiwalne. Zmiana liczby źródeł może wpływać na różnice między dniami.
+- Oferty dotyczą wariantu -1 lub losowego opakowania -0. Dla zklocków.pl sprawdzamy rok i, jeśli dostępna, liczbę elementów. Niepełna lista zachowuje poprzedni odczyt. Przy awarii Niutics zostają oferty z porównywarki.
+- Polska cena katalogowa pochodzi z bieżącej listy lub ręcznego `retail.json`. Pozostałe ceny katalogowe pochodzą z archiwum [Brickset, zbiór legosets](https://github.com/jbryer/brickset), kolejno DE, UK, US, CA. Plik `foreign.json` można odtworzyć przez `python import_retail.py legosets.csv` po eksporcie `data/legosets.rda` do CSV bez indeksu. Import sprawdza numer, wariant, rok i znane liczby elementów. Kurs NBP z podanego dnia nie uwzględnia inflacji ani różnic podatkowych.
+- Szacunek katalogowy opiera się na medianie co najmniej pięciu porównywalnych produktów. Dla klocków normalizujemy cenę przez liczbę elementów do potęgi 0,78 i stopniowo rozszerzamy grupę porównawczą. Dla książek i akcesoriów stosujemy mediany kategorii. Dla wielopaków sumujemy składniki z Rebrickable, jeśli wszystkie mają wycenę.
+- Szacunek rynkowy wykorzystuje podobne oferty lub medianę relacji ceny do katalogu z co najmniej ośmiu obserwacji w danej serii i roczniku lub szerszej grupie roczników. Przy braku porównywalnych cen katalogowych tę relację można zastosować odwrotnie do znanej oferty. Szacunki są orientacyjne, zwłaszcza dla zestawów wycofanych. Nie uwzględniają stanu ani kompletności. Do historii trafiają wyłącznie rzeczywiste oferty.
 
 </details>
 

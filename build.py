@@ -27,11 +27,15 @@ for r in rows('inventories'):
     if key not in latest or int(r['version']) > int(latest[key]['version']):
         latest[key] = r
 ids = {r['id']: key for key, r in latest.items()}
+bundles = {}
+for r in rows('inventory_sets'):
+    if r['inventory_id'] in ids:
+        bundles.setdefault(ids[r['inventory_id']], []).append([r['set_num'], int(r['quantity'])])
 contents = {}
 for r in rows('inventory_minifigs'):
     if r['inventory_id'] in ids:
         contents.setdefault(ids[r['inventory_id']], []).append([r['fig_num'], int(r['quantity'])])
 if len(sets)<10000 or len(figs)<5000 or len(contents)<1000:
     raise ValueError('Niepełny katalog')
-catalog = dict(date=datetime.now(timezone.utc).date().isoformat(), sets=sets, figs=figs, themes=themes, contents=contents)
+catalog = dict(date=datetime.now(timezone.utc).date().isoformat(), sets=sets, figs=figs, themes=themes, contents=contents, bundles=bundles)
 Path('site/catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

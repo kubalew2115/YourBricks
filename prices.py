@@ -2,6 +2,8 @@
 import http.client
 import json
 import time
+import subprocess
+import valuation
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -63,14 +65,14 @@ def aggregate(offers):
     return {k: v for k, v in prices.items() if v}
 
 
-def save(prices, previous):
+def save(prices, previous, **metadata):
     if len(prices) < max(100, len(previous.get("prices", {})) // 2):
         raise ValueError("Incomplete price data")
     cutoff = (TODAY - timedelta(days=29)).isoformat()
     history = {date: values for date, values in previous.get("history", {}).items()
                if cutoff <= date < TODAY.isoformat()}
     history[TODAY.isoformat()] = {key: min(values.values()) for key, values in prices.items()}
-    snapshot = dict(updated=datetime.now(timezone.utc).isoformat(), prices=prices, history=history)
+    snapshot = dict(updated=datetime.now(timezone.utc).isoformat(), prices=prices, history=history, **metadata)
     FILE.write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf8")
     print("Sets with prices:", len(prices))
 
@@ -91,14 +93,43 @@ def previous_snapshot():
         time.sleep(5)
 
 
+def refresh(previous, read=valuation.download, niutics=None):
+    catalog = json.loads(Path("site/catalog.json").read_text("utf8"))
+    sets = {row[0]: row for row in catalog["sets"]}
+    listings = valuation.collect(sets, read)
+    try:
+        fx = valuation.exchange()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        print("::warning::Using previous exchange rates", error)
+        fx = previous.get("fx")
+    if niutics is None:
+        try:
+            niutics = aggregate(fetch())
+        except (OSError, ValueError, KeyError, http.client.HTTPException) as error:
+            print("::warning::Niutics unavailable", error)
+            niutics = {}
+    offers = {valuation.offer_key(key[:-2], sets): row.copy()
+              for key, row in niutics.items() if key in sets}
+    for key, (_, _, value) in listings.items():
+        if value:
+            offers.setdefault(key, {})["zk"] = value
+    values = valuation.valuations(sets, offers, listings, fx, catalog["themes"], catalog.get("bundles", {}))
+    save(offers, previous, values=values, fx=fx)
+
+
 if __name__ == "__main__":
-    previous = previous_snapshot()
+    local = json.loads(FILE.read_text(encoding="utf8")) if FILE.exists() else {}
+    try:
+        published = previous_snapshot()
+    except (OSError, ValueError):
+        published = {}
+    previous = max((local, published), key=lambda s: s.get("updated", ""))
     if previous:
         FILE.write_text(json.dumps(previous, separators=(",", ":")), encoding="utf8")
-    if previous.get("updated", "")[:10] != TODAY.isoformat():
+    if not previous.get("values") or previous.get("updated", "")[:10] != TODAY.isoformat():
         try:
-            save(aggregate(fetch()), previous)
-        except (OSError, ValueError, KeyError, http.client.HTTPException) as error:
+            refresh(previous)
+        except (OSError, ValueError, KeyError, http.client.HTTPException, subprocess.SubprocessError) as error:
             if not previous:
                 raise
             print(f"::warning::Keeping previous prices after update failed: {error}")
