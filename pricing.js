@@ -194,57 +194,90 @@ export function totals(ids, data) {
   }
   return result;
 }
-function listDetails(sets, items, data) {
-  if (!sets.length) return "";
-  const dates = Object.keys(data?.history || {}).sort();
-  const before = data?.history?.[dates.at(-2)];
-  const rows = sets.map((id) => {
-    const { row, retail, ref, shop, market } = quote(id, data);
-    const drop = shop && valid(before?.[id]) ? before[id] - shop : 0;
-    const label = (items.get(id)?.[1] || id)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;");
-    const prefix =
-      retail || !ref ? "" : row.foreign ? "Przeliczono ≈ " : "Szacunek ≈ ";
-    return {
-      drop,
-      html: line(
-        `<a href="#produkt?id=${encodeURIComponent(id)}">${label}</a>`,
-        prefix +
-          money(ref) +
-          (market
-            ? `<small>${shop ? "Oferta" : "Rynek ≈"} ${money(market)}</small>`
-            : "") +
-          (drop > 0 ? `<small>↓ ${money(drop)}</small>` : ""),
-      ),
-    };
-  });
-  const drops = rows.filter((r) => r.drop > 0).length;
-  return `<details><summary>Ceny zestawów${drops ? " · spadki w sklepach: " + drops : ""}</summary>
- ${drops ? `<small>Obniżki względem ${dayLabel(dates.at(-2))}</small>` : ""}
- <div class="readings">${rows
-   .sort((a, b) => b.drop - a.drop)
-   .map((r) => r.html)
-   .join("")}</div></details>`;
-}
-function summary(ids, items, data, title) {
+function summary(ids, items, data, wishlist = false) {
+  const title = wishlist ? "Lista życzeń" : "Moja kolekcja";
   const sets = ids.filter(
     (id) => !id.startsWith("fig-") && (!items.has(id) || items.get(id)[4]),
   );
-  const t = totals(sets, data);
-  const matched = totals(sets.filter(id => {
-    const { retail, shop } = quote(id, data);
-    return retail && shop;
-  }), data);
-  return `<section class="estimate"><h3>${title}</h3>
- <strong>${t.listed ? money(t.retail) : t.refs ? "≈ " + money(t.ref) : sets.length ? "Brak danych" : pln.format(0)}</strong>
- <small>${!t.listed && t.refs ? `Katalog z przeliczeniami i szacunkami · ${t.refs} z ${sets.length}` : `Polskie ceny katalogowe · ${t.listed} z ${sets.length}`}</small>
- ${t.listed && t.refs > t.listed ? line(`Katalog z przeliczeniami i szacunkami · ${t.refs} z ${sets.length}`, "≈ " + money(t.ref)) : ""}
- ${sets.length ? line(`Oferty sklepowe · ${t.priced} z ${sets.length}`, money(t.shop)) : ""}
- ${t.markets > t.priced ? line(`Rynek z szacunkami · ${t.markets} z ${sets.length}`, "≈ " + money(t.market)) : ""}
- ${matched.listed ? `<small>${difference(matched.shop, matched.retail)}. Porównano zestawy z polską ceną katalogową i ofertą (${matched.listed}).</small>` : ""}
- ${listDetails(sets, items, data)}
- </section>`;
+  const heading = `<h3>${title}</h3>`;
+  if (!sets.length)
+    return `<section class="estimate">${heading}<small>Dodaj zestawy, aby zobaczyć ich ceny.</small><a href="#zestawy">Przeglądaj zestawy →</a></section>`;
+  if (!fresh(data))
+    return `<section class="estimate">${heading}<small>Brak aktualnych danych ze sklepów.</small></section>`;
+
+  const dates = Object.keys(data.history || {}).sort();
+  const previous = dates.at(-2);
+  const rows = sets.map((id) => {
+    const { shop, market } = quote(id, data);
+    const before = data.history?.[previous]?.[id];
+    const drop = shop && valid(before) ? Math.max(0, before - shop) : 0;
+    const item = items.get(id);
+    const label = (item?.[1] || id)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;");
+    return {
+      id,
+      label,
+      shop,
+      market,
+      drop,
+      image: item?.[3],
+      url: "#produkt?id=" + encodeURIComponent(id),
+    };
+  });
+  const offers = rows.filter((r) => r.shop).sort((a, b) => b.shop - a.shop);
+  const missing = rows
+    .filter((r) => !r.shop)
+    .sort((a, b) => (b.market || 0) - (a.market || 0));
+  const drops = offers.filter((r) => r.drop).sort((a, b) => b.drop - a.drop);
+  const total = offers.reduce((sum, r) => sum + r.shop, 0);
+  const percent = Math.round((100 * offers.length) / rows.length);
+  const highlight = wishlist ? drops[0] || offers.at(-1) : offers[0];
+  const caption = !wishlist
+    ? "Najdroższy zestaw"
+    : drops.length
+      ? "Największa obniżka od " + dayLabel(previous)
+      : "Najtańszy zestaw";
+  const feature =
+    highlight && offers.length > 1
+      ? `<a class="price-feature" href="${highlight.url}">
+    ${/^https:\/\/cdn\.rebrickable\.com\/[\w./-]+$/.test(highlight.image) ? `<img alt="" loading="lazy" src="${highlight.image}">` : ""}
+    <span><small>${caption}</small><b>${highlight.label}</b></span>
+    <b>${money(highlight.shop)}${wishlist && highlight.drop ? `<small>↓ ${money(highlight.drop)}</small>` : ""}</b></a>`
+      : "";
+
+  function details(list, title, hint) {
+    if (!list.length) return "";
+    return `<details><summary>${title} (${list.length})</summary>
+      ${hint ? `<small>${hint}</small>` : ""}
+      <div class="readings">${list
+        .map((r) =>
+          line(
+            `<a href="${r.url}">${r.label}</a>`,
+            (r.shop
+              ? money(r.shop)
+              : r.market
+                ? "Szacunek ≈ " + money(r.market)
+                : "Brak wyceny") +
+              (r.drop ? `<small>↓ ${money(r.drop)}</small>` : ""),
+          ),
+        )
+        .join("")}</div></details>`;
+  }
+  return `<section class="estimate">
+    ${heading}
+    ${
+      offers.length
+        ? `<div><small>${wishlist ? "Koszt zakupu" : "Koszt odtworzenia kolekcji"} · najniższe oferty</small>
+    <strong>${money(total)}</strong></div>
+    <div class="price-coverage"><small>W sumie uwzględniono <b>${offers.length} z ${rows.length}</b> zestawów</small>
+    <div aria-hidden="true"><i style="width:${percent}%"></i></div></div>`
+        : "<p>Brak aktualnych ofert dla tych zestawów.</p>"
+    }
+    ${feature}
+    ${details(offers, "Ceny w sklepach", drops.length ? "Spadki cen od " + dayLabel(previous) + " oznaczono strzałką ↓." : "")}
+    ${details(missing, "Bez oferty", missing.some((r) => r.market) ? "Szacunki są orientacyjne i nie wchodzą do sumy." : "")}
+  </section>`;
 }
 export async function showPrices(main, items, saved) {
   const panel = main.querySelector("#product-price");
@@ -256,28 +289,23 @@ export async function showPrices(main, items, saved) {
     panel.innerHTML = detailPrices(panel.dataset.set, data);
   if (account?.isConnected) {
     account.innerHTML =
-      summary(saved("kolekcja"), items, data, "Wartość katalogowa kolekcji") +
-      summary(
-        saved("zyczenia"),
-        items,
-        data,
-        "Wartość katalogowa listy życzeń",
-      ) +
-      `<small>Kwoty z ≈ zawierają przeliczenia lub szacunki. Każda suma obejmuje tylko wskazaną liczbę zestawów. Pomijamy osobne minifigurki i koszty dostawy.</small>
+      summary(saved("kolekcja"), items, data) +
+      summary(saved("zyczenia"), items, data, true) +
+      `<small>Sumujemy najniższe ceny nowych zestawów bez dostawy i osobnych minifigurek. Cena sprzedaży używanej kolekcji może się różnić.</small>
  ${note(data)}`;
   }
   for (const card of cards) {
     if (!card.isConnected) continue;
-    const { retail, ref, shop, market, row } = quote(card.dataset.set, data);
-    const labels = [];
+    const { shop, market } = quote(card.dataset.set, data);
     if (market)
-      labels.push(
+      card.insertAdjacentHTML(
+        "beforeend",
         `<span class="card-price">${shop ? "od " : "Szacunek ≈ "}${money(market)}</span>`,
       );
-    if (ref)
-      labels.push(
-        `<small>${retail ? "Katalog PL" : row.foreign ? "Katalog " + row.foreign[0] + " ≈" : "Szac. katalog ≈"} ${money(ref)}</small>`,
+    else if (fresh(data))
+      card.insertAdjacentHTML(
+        "beforeend",
+        "<small>Brak bieżących ofert</small>",
       );
-    card.insertAdjacentHTML("beforeend", labels.join(""));
   }
 }

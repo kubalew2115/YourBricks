@@ -1765,3 +1765,93 @@ main:has(#account-prices) .account {
 .estimate .readings a {
   display: inline;
 }
+.estimate {
+  gap: 18px;
+  min-width: 0;
+  container-type: inline-size;
+  --rule: #0002;
+  --fill: var(--ink);
+}
+.estimate:first-child {
+  --rule: #ffffff30;
+  --fill: var(--gold);
+}
+.estimate strong {
+  margin-top: 4px;
+  font-size: clamp(26px, 10cqw, 46px);
+  font-variant-numeric: tabular-nums;
+}
+.price-coverage > div {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: var(--rule);
+}
+.price-coverage i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fill);
+}
+#account-prices .price-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  font-size: 15px;
+}
+.price-feature img {
+  background: white;
+  object-fit: contain;
+  width: 68px;
+  height: 56px;
+  border: 5px solid white;
+  border-radius: 10px;
+}
+.price-feature span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.price-feature small {
+  display: block;
+  margin-bottom: 3px;
+}
+.price-feature > b {
+  text-align: right;
+}
+.price-feature:hover span b {
+  text-decoration: underline;
+}
+.estimate details {
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.estimate summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+.estimate summary::-webkit-details-marker {
+  display: none;
+}
+.estimate summary::after {
+  content: "+";
+  font-size: 21px;
+  line-height: 1;
+}
+.estimate details[open] summary::after {
+  content: "−";
+}
+.estimate details > small {
+  display: block;
+  margin-top: 10px;
+}
+@container (max-width: 370px) {
+  .price-feature img { display: none; }
+  .price-feature { flex-wrap: wrap; }
+  .price-feature span { min-width: 120px; }
+}

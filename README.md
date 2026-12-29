@@ -19,7 +19,7 @@ Możesz zacząć bez konta. Listy gościa zostają w przeglądarce, a po zalogow
 
 ## Jak liczę wartość kolekcji?
 
-W podsumowaniu sumuję **polskie ceny katalogowe**. Ceny sklepowe pokazuję osobno, żeby łatwo było je porównać. Przy każdej kwocie widać, dla ilu zestawów udało się znaleźć cenę. Zestawy bez wyceny nadal liczą się do kolekcji.
+Na koncie zobaczysz, ile kosztowałoby kupienie nowych zestawów z kolekcji i listy życzeń. Sumuję najniższe dostępne oferty bez dostawy i pokazuję, ile zestawów obejmuje suma. Pozycje bez ofert i ich ewentualne szacunki znajdziesz osobno. Ceny katalogowe sprawdzisz na stronie zestawu.
 
 ## Od strony technicznej
 
