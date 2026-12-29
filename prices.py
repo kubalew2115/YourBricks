@@ -123,7 +123,8 @@ if __name__ == "__main__":
         published = previous_snapshot()
     except (OSError, ValueError):
         published = {}
-    previous = max((local, published), key=lambda s: s.get("updated", ""))
+    # A legacy deployment can finish later and still lack catalogue valuations.
+    previous = max((local, published), key=lambda s: (bool(s.get("values")), s.get("updated", "")))
     if previous:
         FILE.write_text(json.dumps(previous, separators=(",", ":")), encoding="utf8")
     if not previous.get("values") or previous.get("updated", "")[:10] != TODAY.isoformat():
