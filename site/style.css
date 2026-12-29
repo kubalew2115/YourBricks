@@ -1855,3 +1855,76 @@ main:has(#account-prices) .account {
   .price-feature { flex-wrap: wrap; }
   .price-feature span { min-width: 120px; }
 }
+.portfolio-title, .comparison, .resale-rate, .condition-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 12px;
+}
+.portfolio-title span {
+  border-radius: 30px;
+  padding: 5px 11px;
+  background: #ffffff16;
+  font-size: 13px;
+}
+.portfolio strong { margin: 4px 0 7px; }
+.comparisons {
+  display: grid;
+  gap: 16px;
+  padding: 18px 0;
+  border-block: 1px solid var(--rule);
+}
+.comparison, .resale-rate { font-size: 15px; }
+.comparison b, .condition-row b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.comparison div {
+  grid-column: 1 / -1;
+  background: #ffffff16;
+  border-radius: 8px;
+  height: 7px;
+}
+.comparison i {
+  display: block;
+  background: #c1bdba;
+  height: 100%;
+  border-radius: inherit;
+}
+.sealed i { background: var(--gold); }
+.used i { background: #70deb0; }
+.resale-rate output { font-weight: 800; color: #70deb0; }
+.resale-rate input {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin: 0;
+  accent-color: #70deb0;
+  cursor: pointer;
+  height: 24px;
+}
+.condition-list { overflow: auto; max-height: 390px; margin-top: 12px; }
+.condition-row {
+  font-size: 14px;
+  padding: 14px 5px 14px 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.condition-row label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: end;
+  font-size: 13px;
+  cursor: pointer;
+}
+.condition-row input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--gold);
+}
+@container (max-width: 400px) {
+  .condition-row small, .condition-row label { grid-column: 1/-1; justify-self: start; }
+  .comparison, .resale-rate { font-size: 14px; }
+}

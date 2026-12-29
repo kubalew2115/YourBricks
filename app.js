@@ -9,6 +9,7 @@
 import {
   saved,
   signedIn,
+  valuationOwner,
   unavailable,
   change,
   start,
@@ -180,7 +181,7 @@ function render() {
   const route = location.hash.slice(1).split("?")[0];
   draw();
   paint(route);
-  showPrices(main, items, saved);
+  showPrices(main, items, saved, valuationOwner());
 }
 function draw() {
   const [route, query] = location.hash.slice(1).split("?");

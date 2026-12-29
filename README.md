@@ -19,7 +19,11 @@ Możesz zacząć bez konta. Listy gościa zostają w przeglądarce, a po zalogow
 
 ## Jak liczę wartość kolekcji?
 
-Na koncie zobaczysz, ile kosztowałoby kupienie nowych zestawów z kolekcji i listy życzeń. Sumuję najniższe dostępne oferty bez dostawy i pokazuję, ile zestawów obejmuje suma. Pozycje bez ofert i ich ewentualne szacunki znajdziesz osobno. Ceny katalogowe sprawdzisz na stronie zestawu.
+Na koncie porównasz szacowany koszt zakupu w roku premiery z wyceną nowych i używanych zestawów. Każdy zestaw wchodzi do sumy. W szczegółach widać źródło kwoty. Gdy brakuje ofert i modelu rynkowego, używamy ceny katalogowej lub mediany kategorii, a przy zbyt małej próbie mediany produktów bez danych o liczbie elementów. Osobne minifigurki pomijamy.
+
+Cenę katalogową PL traktujemy jako przybliżenie ceny premierowej. Zagraniczne ceny w panelu kolekcji przeliczamy według średnich kursów z roku wydania. Plik annual_rates.json powstaje przez `python annual_rates.py eurofxref-hist.zip` z [archiwum EBC](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip) od 1999 do 2026 r. W razie braku kursu historycznego używamy przeliczenia NBP z pliku cen. Kwot nie korygujemy o inflację.
+
+Symulacja zakłada na początku, że wszystkie zestawy są używane. Suwak startuje od 29% wartości nowego zestawu, zgodnie z [medianą BrickStats](https://brickstats.com/guides/lego-set-value) dla 8 459 zestawów z ceną nowego powyżej 20 USD. To założenie dla całej kolekcji, bez polskich danych transakcyjnych dla poszczególnych modeli. Zestawy oznaczone jako zaplombowane wchodzą do wyceny w pełnej cenie nowego. Stan i suwak są zapisywane lokalnie dla danego konta.
 
 ## Od strony technicznej
 

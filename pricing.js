@@ -1,4 +1,5 @@
-﻿import catalogue from "./retail.json";
+import { portfolioRows, collectionPanel } from "./portfolio.js";
+import catalogue from "./retail.json";
 
 const pln = new Intl.NumberFormat("pl-PL", {
   style: "currency",
@@ -194,7 +195,8 @@ export function totals(ids, data) {
   }
   return result;
 }
-function summary(ids, items, data, wishlist = false) {
+function summary(ids, items, data, owner) {
+  const wishlist = owner === undefined;
   const title = wishlist ? "Lista życzeń" : "Moja kolekcja";
   const sets = ids.filter(
     (id) => !id.startsWith("fig-") && (!items.has(id) || items.get(id)[4]),
@@ -202,48 +204,35 @@ function summary(ids, items, data, wishlist = false) {
   const heading = `<h3>${title}</h3>`;
   if (!sets.length)
     return `<section class="estimate">${heading}<small>Dodaj zestawy, aby zobaczyć ich ceny.</small><a href="#zestawy">Przeglądaj zestawy →</a></section>`;
-  if (!fresh(data))
-    return `<section class="estimate">${heading}<small>Brak aktualnych danych ze sklepów.</small></section>`;
-
-  const dates = Object.keys(data.history || {}).sort();
-  const previous = dates.at(-2);
-  const rows = sets.map((id) => {
-    const { shop, market } = quote(id, data);
-    const before = data.history?.[previous]?.[id];
-    const drop = shop && valid(before) ? Math.max(0, before - shop) : 0;
-    const item = items.get(id);
-    const label = (item?.[1] || id)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;");
-    return {
-      id,
-      label,
-      shop,
-      market,
-      drop,
-      image: item?.[3],
-      url: "#produkt?id=" + encodeURIComponent(id),
-    };
-  });
+  if (!data?.values)
+    return `<section class="estimate">${heading}<small>Brak danych do wyceny.</small></section>`;
+  const rows = portfolioRows(sets, items, data, quote);
+  if (!wishlist) return collectionPanel(rows, owner);
+  const previous = Object.keys(data.history || {})
+    .sort()
+    .at(-2);
+  for (const r of rows) {
+    const before = data.history?.[previous]?.[r.id];
+    r.drop = r.shop && valid(before) ? Math.max(0, before - r.shop) : 0;
+    r.image = items.get(r.id)?.[3];
+  }
   const offers = rows.filter((r) => r.shop).sort((a, b) => b.shop - a.shop);
   const missing = rows
     .filter((r) => !r.shop)
     .sort((a, b) => (b.market || 0) - (a.market || 0));
   const drops = offers.filter((r) => r.drop).sort((a, b) => b.drop - a.drop);
-  const total = offers.reduce((sum, r) => sum + r.shop, 0);
+  const total = rows.reduce((sum, r) => sum + r.current, 0);
   const percent = Math.round((100 * offers.length) / rows.length);
-  const highlight = wishlist ? drops[0] || offers.at(-1) : offers[0];
-  const caption = !wishlist
-    ? "Najdroższy zestaw"
-    : drops.length
-      ? "Największa obniżka od " + dayLabel(previous)
-      : "Najtańszy zestaw";
+  const highlight = drops[0] || offers.at(-1);
+  const caption = drops.length
+    ? "Największa obniżka od " + dayLabel(previous)
+    : "Najtańszy zestaw";
   const feature =
     highlight && offers.length > 1
       ? `<a class="price-feature" href="${highlight.url}">
     ${/^https:\/\/cdn\.rebrickable\.com\/[\w./-]+$/.test(highlight.image) ? `<img alt="" loading="lazy" src="${highlight.image}">` : ""}
     <span><small>${caption}</small><b>${highlight.label}</b></span>
-    <b>${money(highlight.shop)}${wishlist && highlight.drop ? `<small>↓ ${money(highlight.drop)}</small>` : ""}</b></a>`
+    <b>${money(highlight.shop)}${highlight.drop ? `<small>↓ ${money(highlight.drop)}</small>` : ""}</b></a>`
       : "";
 
   function details(list, title, hint) {
@@ -256,9 +245,7 @@ function summary(ids, items, data, wishlist = false) {
             `<a href="${r.url}">${r.label}</a>`,
             (r.shop
               ? money(r.shop)
-              : r.market
-                ? "Szacunek ≈ " + money(r.market)
-                : "Brak wyceny") +
+              : "≈ " + money(r.current) + `<small>${r.source}</small>`) +
               (r.drop ? `<small>↓ ${money(r.drop)}</small>` : ""),
           ),
         )
@@ -266,20 +253,16 @@ function summary(ids, items, data, wishlist = false) {
   }
   return `<section class="estimate">
     ${heading}
-    ${
-      offers.length
-        ? `<div><small>${wishlist ? "Koszt zakupu" : "Koszt odtworzenia kolekcji"} · najniższe oferty</small>
-    <strong>${money(total)}</strong></div>
-    <div class="price-coverage"><small>W sumie uwzględniono <b>${offers.length} z ${rows.length}</b> zestawów</small>
-    <div aria-hidden="true"><i style="width:${percent}%"></i></div></div>`
-        : "<p>Brak aktualnych ofert dla tych zestawów.</p>"
-    }
+    <div><small>Koszt zakupu wszystkich zestawów</small>
+    <strong>${missing.length ? "≈ " : ""}${money(total)}</strong></div>
+    <div class="price-coverage"><small>Oferty dla <b>${offers.length} z ${rows.length}</b> zestawów · szacunki dla ${missing.length}</small>
+    <div aria-hidden="true"><i style="width:${percent}%"></i></div></div>
     ${feature}
     ${details(offers, "Ceny w sklepach", drops.length ? "Spadki cen od " + dayLabel(previous) + " oznaczono strzałką ↓." : "")}
-    ${details(missing, "Bez oferty", missing.some((r) => r.market) ? "Szacunki są orientacyjne i nie wchodzą do sumy." : "")}
+    ${details(missing, "Bez oferty", "Szacunki wchodzą do sumy.")}
   </section>`;
 }
-export async function showPrices(main, items, saved) {
+export async function showPrices(main, items, saved, owner = "guest") {
   const panel = main.querySelector("#product-price");
   const account = main.querySelector("#account-prices");
   const cards = [...main.querySelectorAll(".card[data-set]")];
@@ -288,11 +271,13 @@ export async function showPrices(main, items, saved) {
   if (panel?.isConnected)
     panel.innerHTML = detailPrices(panel.dataset.set, data);
   if (account?.isConnected) {
+    const collection = summary(saved("kolekcja"), items, data, owner);
     account.innerHTML =
-      summary(saved("kolekcja"), items, data) +
-      summary(saved("zyczenia"), items, data, true) +
-      `<small>Sumujemy najniższe ceny nowych zestawów bez dostawy i osobnych minifigurek. Cena sprzedaży używanej kolekcji może się różnić.</small>
+      (collection.html || collection) +
+      summary(saved("zyczenia"), items, data) +
+      `<small>Wycena obejmuje wszystkie zestawy, bez osobnych minifigurek. ${data && !fresh(data) ? "Oferty są archiwalne. Używamy wartości zastępczych." : ""}</small>
  ${note(data)}`;
+    collection.bind?.(account.querySelector?.(".portfolio"));
   }
   for (const card of cards) {
     if (!card.isConnected) continue;

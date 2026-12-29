@@ -262,3 +262,5 @@ export function account(main, route, items) {
   };
   return true;
 }
+
+export const valuationOwner = () => user?.id || "guest";
